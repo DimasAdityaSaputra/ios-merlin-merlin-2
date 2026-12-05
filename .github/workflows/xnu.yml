@@ -70,17 +70,6 @@ jobs:
           xcodebuild -version
           xcrun --find iig
 
-      - name: Apply launchd diagnostics explicitly
-        working-directory: dxb
-        run: |
-          set -e
-          git apply --check patches/0104-launchd-sigsegv-ux-exception-context.patch
-          git apply patches/0104-launchd-sigsegv-ux-exception-context.patch
-          git apply --check patches/0105-initproc-signal-context.patch
-          git apply patches/0105-initproc-signal-context.patch
-          grep -F 'SWEET launchd SIGSEGV ux' xnu/bsd/uxkern/ux_exception.c
-          grep -F 'SWEET initproc signal ux=' xnu/bsd/uxkern/ux_exception.c
-
       - name: Install Kernel Debug Kit (verified)
         run: |
           # build.sh downloads the KDK WITHOUT verifying it; the runner got
