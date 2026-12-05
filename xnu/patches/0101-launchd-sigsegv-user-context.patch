@@ -1,4 +1,3 @@
-﻿diff --git a/bsd/kern/kern_exit.c b/bsd/kern/kern_exit.c
 --- a/bsd/kern/kern_exit.c
 +++ b/bsd/kern/kern_exit.c
 @@ -117,6 +117,7 @@
@@ -6,7 +5,12 @@
  #include <mach/task.h>
  #include <mach/thread_act.h>
 +#include <mach/arm/thread_status.h>
+ 
+ #include <kern/exc_resource.h>
+ #include <kern/kern_types.h>
 @@ -1790,6 +1791,19 @@
+ #endif /* DEVELOPMENT */
+ 
  	char *exit_reason_desc = exit_reason_get_string_desc(p->p_exit_reason);
 +
 +	/* SWEET diagnostic: capture user context before crash handling changes it. */
@@ -21,3 +25,6 @@
 +			    (void *)get_saved_state_lr(ss), (unsigned long long)get_saved_state_esr(ss));
 +		}
 +	}
+ 
+ 	if (p->p_exit_reason == OS_REASON_NULL) {
+ 		printf("pid %d exited -- no exit reason available -- (signal %d, exit %d)\n",
