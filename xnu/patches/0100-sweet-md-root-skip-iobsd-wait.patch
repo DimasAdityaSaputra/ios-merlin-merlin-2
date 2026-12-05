@@ -1,9 +1,9 @@
-diff --git a/iokit/bsddev/IOKitBSDInit.cpp b/iokit/bsddev/IOKitBSDInit.cpp
 --- a/iokit/bsddev/IOKitBSDInit.cpp
 +++ b/iokit/bsddev/IOKitBSDInit.cpp
-@@ -710,15 +710,23 @@ IOFindBSDRoot( char * rootName, unsigned int rootNameSize,
+@@ -710,18 +710,24 @@
+ 	}
  #endif
-
+ 
 -	// stall here for anyone matching on the IOBSD resource to finish (filesystems)
 -	matching = IOService::serviceMatching(gIOResourcesKey);
 -	assert(matching);
@@ -34,3 +34,6 @@ diff --git a/iokit/bsddev/IOKitBSDInit.cpp b/iokit/bsddev/IOKitBSDInit.cpp
 +		matching->release();
 +		matching = NULL;
 +	}
+ 
+ 	if (mountAttempts++) {
+ 		IOLog("mount(%d) failed\n", mountAttempts);
