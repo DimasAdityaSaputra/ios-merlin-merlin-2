@@ -2,7 +2,8 @@
 set -eu
 python3 - <<'PY'
 from pathlib import Path
-p = Path("xnu/bsd/uxkern/ux_exception.c")
+p = Path("bsd/uxkern/ux_exception.c")
+if not p.exists(): p = Path("xnu/bsd/uxkern/ux_exception.c")
 s = p.read_text()
 if "SWEET initproc signal ux=" not in s:
     inc = "#include <mach/arm/thread_status.h>\n\nextern struct arm_saved_state *get_user_regs(thread_t);\n"
