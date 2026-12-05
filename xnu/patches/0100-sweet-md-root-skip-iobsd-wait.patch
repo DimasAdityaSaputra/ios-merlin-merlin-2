@@ -1,0 +1,36 @@
+diff --git a/iokit/bsddev/IOKitBSDInit.cpp b/iokit/bsddev/IOKitBSDInit.cpp
+--- a/iokit/bsddev/IOKitBSDInit.cpp
++++ b/iokit/bsddev/IOKitBSDInit.cpp
+@@ -710,15 +710,23 @@ IOFindBSDRoot( char * rootName, unsigned int rootNameSize,
+ #endif
+
+-	// stall here for anyone matching on the IOBSD resource to finish (filesystems)
+-	matching = IOService::serviceMatching(gIOResourcesKey);
+-	assert(matching);
+-	matching->setObject(gIOResourceMatchedKey, gIOBSDKey);
+-
+-	if ((service = IOService::waitForMatchingService(matching, 30ULL * kSecondScale))) {
+-		OSSafeReleaseNULL(service);
+-	} else {
+-		IOLog("!BSD\n");
+-	}
+-	matching->release();
+-	matching = NULL;
++	/* mdN is created directly from /chosen/memory-map. It does not need an
++	 * IOBSD media publication; waiting here can deadlock before root lookup. */
++	char earlyRd[kMaxBootVar] = { 0 };
++	bool earlyMemoryRoot = PE_parse_boot_argn("rd", earlyRd, sizeof(earlyRd)) &&
++	    earlyRd[0] == 'm' && earlyRd[1] == 'd' && earlyRd[3] == 0;
++	if (!earlyMemoryRoot) {
++		matching = IOService::serviceMatching(gIOResourcesKey);
++		assert(matching);
++		matching->setObject(gIOResourceMatchedKey, gIOBSDKey);
++
++		if ((service = IOService::waitForMatchingService(matching, 30ULL * kSecondScale))) {
++			OSSafeReleaseNULL(service);
++		} else {
++			IOLog("!BSD\n");
++		}
++		matching->release();
++		matching = NULL;
++	}
