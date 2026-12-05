@@ -1,0 +1,23 @@
+﻿diff --git a/bsd/kern/kern_exit.c b/bsd/kern/kern_exit.c
+--- a/bsd/kern/kern_exit.c
++++ b/bsd/kern/kern_exit.c
+@@ -117,6 +117,7 @@
+ #include <mach/mach_types.h>
+ #include <mach/task.h>
+ #include <mach/thread_act.h>
++#include <mach/arm/thread_status.h>
+@@ -1790,6 +1791,19 @@
+ 	char *exit_reason_desc = exit_reason_get_string_desc(p->p_exit_reason);
++
++	/* SWEET diagnostic: capture user context before crash handling changes it. */
++	if (p == initproc && p->p_exit_reason != OS_REASON_NULL &&
++	    p->p_exit_reason->osr_namespace == OS_REASON_SIGNAL &&
++	    p->p_exit_reason->osr_code == SIGSEGV) {
++		thread_t t = current_thread();
++		arm_saved_state_t *ss = t->machine.upcb;
++		if (ss != NULL) {
++			printf("SWEET launchd SIGSEGV user pc=%p far=%p lr=%p esr=0x%llx\n",
++			    (void *)get_saved_state_pc(ss), (void *)get_saved_state_far(ss),
++			    (void *)get_saved_state_lr(ss), (unsigned long long)get_saved_state_esr(ss));
++		}
++	}
