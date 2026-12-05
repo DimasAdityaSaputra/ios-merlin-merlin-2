@@ -132,6 +132,14 @@ jobs:
           fi
           echo "no numbered patch skipped"
 
+      - name: Verify SWEET diagnostic markers in kernel
+        run: |
+          KERNEL=$(find dxb/fakeroot/System/Library/Kernels -maxdepth 1 -type f -name 'kernel*' | head -1)
+          test -n "$KERNEL" || { echo "::error::kernel artifact missing"; exit 1; }
+          strings "$KERNEL" | grep -F 'SWEET launchd SIGSEGV ux' >/dev/null || { echo "::error::0104 marker missing from kernel"; exit 1; }
+          strings "$KERNEL" | grep -F 'SWEET initproc signal ux=' >/dev/null || { echo "::error::0105 marker missing from kernel"; exit 1; }
+          echo "SWEET diagnostic markers present"
+
       - name: Fail if the build produced no kernel
         run: |
           # keep_going (-k) lets make survive compile errors, and the Build
