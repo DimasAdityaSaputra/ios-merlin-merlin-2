@@ -9,7 +9,7 @@ anchor='''\tint ux_signal = ux_exception(exception, code, subcode);'''
 if anchor not in s: raise SystemExit("anchor missing")
 code='''\tif (p == initproc) {
 \t\tarm_saved_state_t *ss = get_user_regs(thread);
-\t\tif (ss != NULL) printf("SWEET initproc ux_exception signal=%d exception=%d code=%llu subcode=%llu pc=%p far=%p lr=%p esr=0x%llx\\n", ux_signal, exception, (unsigned long long)code, (unsigned long long)subcode, (void *)get_saved_state_pc(ss), (void *)get_saved_state_far(ss), (void *)get_saved_state_sp(ss), (void *)get_saved_state_lr(ss), (unsigned long long)get_saved_state_esr(ss));
+\t\tif (ss != NULL) printf("SWEET initproc ux_exception signal=%d exception=%d code=%llu subcode=%llu pc=%p far=%p sp=%p lr=%p esr=0x%llx\\n", ux_signal, exception, (unsigned long long)code, (unsigned long long)subcode, (void *)get_saved_state_pc(ss), (void *)get_saved_state_far(ss), (void *)get_saved_state_sp(ss), (void *)get_saved_state_lr(ss), (unsigned long long)get_saved_state_esr(ss));
 \t}
 '''
 inc='#include <mach/arm/thread_status.h>\n\nextern struct arm_saved_state *get_user_regs(thread_t);\n'
