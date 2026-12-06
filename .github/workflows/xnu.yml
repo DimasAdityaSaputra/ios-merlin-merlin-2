@@ -114,7 +114,8 @@ jobs:
         env:
           # keep going after errors so one run reports every compile failure
           MAKEFLAGS: ${{ inputs.keep_going == 'false' && '' || '-k' }}
-        run: set -o pipefail
+        run: |
+          set -o pipefail
           bash build.sh 2>&1 | tee build.log
 
       - name: Fail if a numbered SWEET patch was silently skipped
