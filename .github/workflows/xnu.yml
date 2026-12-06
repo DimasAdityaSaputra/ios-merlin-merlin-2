@@ -140,8 +140,10 @@ jobs:
         run: |
           KERNEL=$(find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' | head -1)
           test -n "$KERNEL" || { echo "::error::kernel artifact missing"; exit 1; }
-          strings "$KERNEL" | grep -F 'SWEET critical exit basic' >/dev/null || { echo "::error::0108 marker missing from kernel"; exit 1; }
-          strings "$KERNEL" | grep -F 'SWEET map_segment fail' >/dev/null || { echo "::error::0111 marker missing from kernel"; exit 1; }
+          ls -l "$KERNEL"
+          shasum -a 256 "$KERNEL"
+          grep -aF 'SWEET critical exit basic' "$KERNEL" >/dev/null || { echo "::error::0108 marker missing from kernel"; exit 1; }
+          grep -aF 'SWEET map_segment fail' "$KERNEL" >/dev/null || { echo "::error::0111 marker missing from kernel"; exit 1; }
           echo "SWEET diagnostic markers present"
 
       - name: Fail if the build produced no kernel
