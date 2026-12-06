@@ -16,6 +16,6 @@ inc='#include <mach/arm/thread_status.h>\n\nextern struct arm_saved_state *get_u
 include='#include <sys/ux_exception.h>\n'
 if include not in s: raise SystemExit("include anchor missing")
 s=s.replace(include, include+inc, 1)
-s=s.replace(anchor, code+anchor, 1)
+s=s.replace(anchor, anchor+"\n"+code, 1)
 p.write_text(s)
 PY
