@@ -138,7 +138,7 @@ jobs:
 
       - name: Verify SWEET diagnostic markers in kernel
         run: |
-          KERNEL=$(find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' | head -1)
+          KERNEL=$(find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' ! -path '*.dSYM/*' | head -1)
           test -n "$KERNEL" || { echo "::error::kernel artifact missing"; exit 1; }
           ls -l "$KERNEL"
           shasum -a 256 "$KERNEL"
@@ -152,8 +152,8 @@ jobs:
           # step's exit code is tee's (0): a DEBUG-config run compiled
           # nothing and still reported green with an empty xnu-kernel
           # artifact (2026-11-08, run #39). Fail loudly instead.
-          find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' -print
-          if ! find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' | grep -q .; then
+          find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' ! -path '*.dSYM/*' -print
+          if ! find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' ! -path '*.dSYM/*' | grep -q .; then
             echo "::error::no kernel artifact - the build failed silently (see the compile errors above)."
             exit 1
           fi
@@ -197,7 +197,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out
-          find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' -exec cp {} out/ \;
+          find dxb/build/xnu.obj -type f -name 'kernel.*.sweet' ! -path '*.dSYM/*' -exec cp {} out/ \;
           ls -la out
           (cd out && shasum -a 256 kernel.* > SHA256SUMS) || true
 
