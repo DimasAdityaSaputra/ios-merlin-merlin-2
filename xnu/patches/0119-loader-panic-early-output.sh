@@ -4,15 +4,18 @@ python3 - <<'PY'
 from pathlib import Path
 # Export early text sink after patch 0010 has created these files.
 p=Path("osfmk/arm64/sweet_early.c")
+if not p.exists(): p=Path("xnu/osfmk/arm64/sweet_early.c")
 s=p.read_text()
 s=s.replace("static void\nsweet_early_string", "void\nsweet_early_string", 1)
 p.write_text(s)
 p=Path("osfmk/arm64/sweet_early.h")
+if not p.exists(): p=Path("xnu/osfmk/arm64/sweet_early.h")
 s=p.read_text()
 if "sweet_early_string" not in s:
     s=s.replace("void sweet_early_panic", "void sweet_early_string(const char *s);\nvoid sweet_early_panic", 1)
 p.write_text(s)
 p=Path("bsd/kern/mach_loader.c")
+if not p.exists(): p=Path("xnu/bsd/kern/mach_loader.c")
 s=p.read_text()
 if "sweet_early_string(\"SWEET loader panic image" not in s:
     s=s.replace("#include <", "#include <arm64/sweet_early.h>\n#include <", 1)
