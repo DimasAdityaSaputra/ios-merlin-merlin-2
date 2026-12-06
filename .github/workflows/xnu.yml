@@ -114,7 +114,8 @@ jobs:
         env:
           # keep going after errors so one run reports every compile failure
           MAKEFLAGS: ${{ inputs.keep_going == 'false' && '' || '-k' }}
-        run: bash build.sh 2>&1 | tee build.log
+        run: set -o pipefail
+          bash build.sh 2>&1 | tee build.log
 
       - name: Fail if a numbered SWEET patch was silently skipped
         run: |
@@ -134,7 +135,7 @@ jobs:
 
       - name: Verify SWEET diagnostic markers in kernel
         run: |
-          KERNEL=$(find dxb -type f -name 'kernel.*.sweet' | head -1)
+          KERNEL=$(find dxb/build/xnu.obj -maxdepth 1 -type f -name 'kernel.*.sweet' | head -1)
           test -n "$KERNEL" || { echo "::error::kernel artifact missing"; exit 1; }
           strings "$KERNEL" | grep -F 'SWEET critical exit basic' >/dev/null || { echo "::error::0108 marker missing from kernel"; exit 1; }
           strings "$KERNEL" | grep -F 'SWEET map_segment fail' >/dev/null || { echo "::error::0111 marker missing from kernel"; exit 1; }
@@ -146,8 +147,8 @@ jobs:
           # step's exit code is tee's (0): a DEBUG-config run compiled
           # nothing and still reported green with an empty xnu-kernel
           # artifact (2026-11-08, run #39). Fail loudly instead.
-          find dxb -type f -name 'kernel.*.sweet' -print
-          if ! find dxb -type f -name 'kernel.*.sweet' | grep -q .; then
+          find dxb/build/xnu.obj -maxdepth 1 -type f -name 'kernel.*.sweet' -print
+          if ! find dxb/build/xnu.obj -maxdepth 1 -type f -name 'kernel.*.sweet' | grep -q .; then
             echo "::error::no kernel artifact - the build failed silently (see the compile errors above)."
             exit 1
           fi
@@ -191,7 +192,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out
-          find dxb -type f -name 'kernel.*.sweet' -exec cp {} out/ \;
+          find dxb/build/xnu.obj -maxdepth 1 -type f -name 'kernel.*.sweet' -exec cp {} out/ \;
           ls -la out
           (cd out && shasum -a 256 kernel.* > SHA256SUMS) || true
 
