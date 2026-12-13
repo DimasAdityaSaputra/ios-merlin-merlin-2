@@ -5,7 +5,10 @@ from pathlib import Path
 p=Path('osfmk/arm/model_dep.c')
 if not p.exists(): p=Path('xnu/osfmk/arm/model_dep.c')
 s=p.read_text()
-start=s.find('\t} else {\n\t\t/* Align the stackshot buffer')
+marker='/* Align the stackshot buffer'
+marker_at=s.find(marker)
+if marker_at < 0: raise SystemExit('stackshot marker missing')
+start=s.rfind('} else {', 0, marker_at)
 if start < 0: raise SystemExit('stackshot branch missing')
 body_start=s.find('{', start)
 depth=0; end=None
